@@ -3,7 +3,7 @@ on:
   push:
     branches: [develop, main]
   pull_request:
-    branches: [develop, main]
+    branches: [develop, main, 'release/qa']
   schedule:
     - cron: '0 6 * * 1'
 jobs:
@@ -11,13 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       security-events: write
-    strategy:
-      matrix:
-        language: ['java-kotlin']
     steps:
       - uses: actions/checkout@v4
       - uses: github/codeql-action/init@v3
         with:
-          languages: ${{ matrix.language }}
+          languages: java-kotlin
       - uses: github/codeql-action/autobuild@v3
       - uses: github/codeql-action/analyze@v3
