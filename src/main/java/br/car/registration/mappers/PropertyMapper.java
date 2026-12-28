@@ -15,6 +15,7 @@ import org.mapstruct.Named;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import br.car.registration.api.v1.request.OwnerReq;
@@ -196,16 +197,28 @@ public interface PropertyMapper {
     @Mapping(target = "attributes", source = "attributes")
     SubAreaRes toResponse(SubArea subArea);
 
-    @Mapping(target = "value", expression = "java(propertyAttribute.getValue() != null ? propertyAttribute.getValue().toString() : null)")
+    @Named("toAttributeValue")
+    static String toAttributeValue(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof JsonNode jsonNode && jsonNode.isNull()) {
+            return null;
+        }
+        String text = value.toString();
+        return "null".equals(text) ? null : text;
+    }
+
+    @Mapping(target = "value", expression = "java(PropertyMapper.toAttributeValue(propertyAttribute.getValue()))")
     AttributeRes toAttributeRes(PropertyAttribute propertyAttribute);
 
-    @Mapping(target = "value", expression = "java(personAttribute.getValue() != null ? personAttribute.getValue().toString() : null)")
+    @Mapping(target = "value", expression = "java(PropertyMapper.toAttributeValue(personAttribute.getValue()))")
     AttributeRes toAttributeRes(PersonAttribute personAttribute);
 
-    @Mapping(target = "value", expression = "java(subAreaAttribute.getValue() != null ? subAreaAttribute.getValue().toString() : null)")
+    @Mapping(target = "value", expression = "java(PropertyMapper.toAttributeValue(subAreaAttribute.getValue()))")
     AttributeRes toAttributeRes(SubAreaAttribute subAreaAttribute);
 
-    @Mapping(target = "value", expression = "java(propertyDocumentAttribute.getValue() != null ? propertyDocumentAttribute.getValue().toString() : null)")
+    @Mapping(target = "value", expression = "java(PropertyMapper.toAttributeValue(propertyDocumentAttribute.getValue()))")
     AttributeRes toAttributeRes(PropertyDocumentAttribute propertyDocumentAttribute);
 
     @Mapping(target = "owners", source = "ownerships", qualifiedByName = "toOwnerRes")
