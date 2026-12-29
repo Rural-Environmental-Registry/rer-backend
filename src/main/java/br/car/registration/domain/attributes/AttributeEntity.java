@@ -61,12 +61,20 @@ public abstract class AttributeEntity<T> implements Attribute<T> {
             return (T) booleanValue;
         if (dateValue != null)
             return (T) dateValue;
-        if (jsonValue != null)
+        if (jsonValue != null && !jsonValue.isNull())
             return (T) jsonValue; // JSON handling
         return null;
     }
 
     public void setValue(T value) {
+        if (value == null) {
+            this.stringValue = null;
+            this.integerValue = null;
+            this.booleanValue = null;
+            this.dateValue = null;
+            this.jsonValue = null;
+            return;
+        }
         if (value instanceof String strVal) {
             this.stringValue = strVal;
         } else if (value instanceof Integer intVal) {
